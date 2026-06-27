@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: vibe-kanban
+    env: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter # A starter disk/plan is required to use persistent disks (free tier doesn't support disks)
+    region: oregon # Change to your preferred region (e.g., frankfurt, singapore, ohio)
+    
+    # Expose port to the outer world
+    port: 3000
+    
+    # Define environment variables
+    envVars:
+      - key: PORT
+        value: 3000
+      - key: VK_ALLOWED_ORIGINS
+        sync: false # Set this manually in the dashboard or specify your Render URL (e.g., https://vibe-kanban.onrender.com)
+      - key: DATABASE_URL
+        value: sqlite:///data/db.sqlite # Directs the Rust binary to use the persistent volume mount point
+
+    # Attach a persistent disk to prevent SQLite data loss on restarts
+    disk:
+      name: vibe-kanban-data
+      mountPath: /data
+      sizeGB: 10
